@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AIdocop — Invoice Submission</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f0f0f; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .container { background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 40px; width: 480px; }
+    h1 { font-size: 22px; margin-bottom: 6px; color: #ff6b35; }
+    p { font-size: 13px; color: #888; margin-bottom: 28px; }
+    label { display: block; font-size: 12px; color: #aaa; margin-bottom: 6px; margin-top: 16px; }
+    input { width: 100%; padding: 10px 14px; background: #252525; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 14px; outline: none; }
+    input:focus { border-color: #ff6b35; }
+    button { width: 100%; margin-top: 24px; padding: 12px; background: #ff6b35; border: none; border-radius: 8px; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #e55a25; }
+    #status { margin-top: 16px; padding: 12px; border-radius: 8px; font-size: 13px; display: none; text-align: center; }
+    .success { background: #1a3a1a; border: 1px solid #2d6a2d; color: #5cb85c; }
+    .error { background: #3a1a1a; border: 1px solid #6a2d2d; color: #d9534f; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AIdocop</h1>
+    <p>AI-Powered Invoice Processing Pipeline</p>
+
+    <label>Vendor Name</label>
+    <input type="text" id="vendor" placeholder="e.g. Tata Consultancy Services">
+
+    <label>Invoice Number</label>
+    <input type="text" id="invoice_number" placeholder="e.g. INV-2024-00126">
+
+    <label>Invoice Date</label>
+    <input type="text" id="invoice_date" placeholder="e.g. 01-Jun-2024">
+
+    <label>Amount</label>
+    <input type="number" id="amount" placeholder="e.g. 85000">
+
+    <label>Currency</label>
+    <input type="text" id="currency" placeholder="e.g. INR">
+
+    <label>GSTIN</label>
+    <input type="text" id="gstin" placeholder="e.g. 27AATCS0950H1ZT">
+
+    <button onclick="submitInvoice()">Submit Invoice</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    async function submitInvoice() {
+      const data = {
+        vendor: document.getElementById('vendor').value,
+        invoice_number: document.getElementById('invoice_number').value,
+        invoice_date: document.getElementById('invoice_date').value,
+        amount: document.getElementById('amount').value,
+        currency: document.getElementById('currency').value,
+        gstin: document.getElementById('gstin').value
+      };
+
+      if (!data.vendor || !data.invoice_number || !data.amount) {
+        showStatus('Please fill in all required fields.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:5678/webhook/pdf-intake', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const json = await res.json();
+        showStatus('Invoice submitted successfully! Processing...', 'success');
+      } catch (err) {
+        showStatus('Failed to submit. Make sure n8n is running.', 'error');
+      }
+    }
+
+    function showStatus(msg, type) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className = type;
+      el.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

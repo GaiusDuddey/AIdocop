@@ -1,0 +1,6 @@
+Vendor: Tata Consultancy Services
+Invoice Number: INV-2024-00123
+Invoice Date: 15-Jan-2024
+Amount: 85000
+Currency: INR
+GSTIN: 27AATCS0950H1ZT
